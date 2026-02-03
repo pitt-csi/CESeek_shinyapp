@@ -1,6 +1,6 @@
-# CE Portal — Cell Explorer for B Cell Research
+# Composite Element  Portal
 
-The **CE Portal** is an interactive Shiny application for exploring human B cell gene regulatory networks (GRNs) and cellular dynamics, developed by the **Center for Systems Immunology (CSI)** at the University of Pittsburgh.
+The **CE Portal** is an interactive Shiny application for exploring Composite Element Motifs, developed by the **Center for Systems Immunology (CSI)** at the University of Pittsburgh.
 
 **Live Application:**  
 https://pitt-csi.shinyapps.io/ceportal/
@@ -9,7 +9,7 @@ https://pitt-csi.shinyapps.io/ceportal/
 
 ## Overview
 
-The CE Portal provides researchers with an interactive interface to analyze and visualize gene regulatory networks in human B cells. The platform enables exploration of transcriptional programs, regulatory interactions, and cellular state dynamics that underlie B cell activation, differentiation, and fate decisions.
+The CE Portal provides researchers with an interactive interface to analyze and visualize Composite Elements
 
 ---
 
