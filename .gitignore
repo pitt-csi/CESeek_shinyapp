@@ -1,0 +1,17 @@
+# Python / OS
+__pycache__/
+*.pyc
+.DS_Store
+.ipynb_checkpoints/
+debug.ipynb
+
+# Deployment metadata (local)
+rsconnect-python/
+
+# Full datasets are not tracked; only a small template sample is committed
+# (force-added with `git add -f`). See README.md -> "Data layout".
+modules/*/data/**
+modules/*/www/**
+!modules/*/www/js/
+!modules/*/www/js/**
+!modules/*/www/stylesheet.css

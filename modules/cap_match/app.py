@@ -15,18 +15,18 @@ app_dir = Path(__file__).parent
 def cap_match_ui():
     return ui.div(
         # Main header
-        ui.h2(
-            "Matching CEseek Functional Motifs to CAP-SELEX CE Motifs", 
-            style="""
-                color: #770538; 
-                font-weight: 600; 
-                text-align: center; 
-                margin-bottom: 40px; 
-                background: transparent !important;
-                text-shadow: 0 2px 4px rgba(119, 5, 56, 0.1);
-                letter-spacing: 0.5px;
-            """,
-        ),
+        # ui.h2(
+        #     "Matching CEseek Functional Motifs to CAP-SELEX CE Motifs", 
+        #     style="""
+        #         color: #770538; 
+        #         font-weight: 600; 
+        #         text-align: center; 
+        #         margin-bottom: 40px; 
+        #         background: transparent !important;
+        #         text-shadow: 0 2px 4px rgba(119, 5, 56, 0.1);
+        #         letter-spacing: 0.5px;
+        #     """,
+        # ),
 
         # ===== SECTION 1: Clustering Visualization =====
         ui.card(

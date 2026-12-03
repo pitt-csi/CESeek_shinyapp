@@ -15,7 +15,7 @@ app_dir = Path(__file__).parent
 def clus_jas_ui():
     return ui.div(
         # Main header
-        ui.h2("CE Simple Motif and JASPAR Simple Motif Clustering Analysis", style="color: #770538; font-weight: 600; text-align: center; margin-bottom: 20px;"),
+        # ui.h2("CE Simple Motif and JASPAR Simple Motif Clustering Analysis", style="color: #770538; font-weight: 600; text-align: center; margin-bottom: 20px;"),
 
         # ===== SECTION 1: Clustering Visualization =====
         ui.card(
@@ -43,7 +43,7 @@ def clus_jas_ui():
 # ========= SERVER =========
 @module.server
 def clus_jas_server(input: Inputs, output: Outputs, session: Session):
-    html_filename = "clus_jas/Simple_Motifs_CEseekJASPAR_D3_dynamic_tree.html"
+    html_filename = "clus_jas/JASPAR2024_CORE_vertebrates_CEseek.simple_motif_D3_dynamic_tree.html"
 
     @output
     @render.ui
@@ -88,8 +88,7 @@ def clus_jas_server(input: Inputs, output: Outputs, session: Session):
                 style="text-decoration: none; display: inline-block; background: transparent !important;"
             ),
             style="""
-                text-align: center; 
-                padding: 80px 30px; 
+                text-align: center;
                 background: transparent !important;
             """
         )

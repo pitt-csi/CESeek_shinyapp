@@ -15,18 +15,18 @@ app_dir = Path(__file__).parent
 def cistrome_match_ui():
     return ui.div(
         # Main header
-        ui.h2(
-            "Matching CEseek Functional Motifs to CistromeDB Motifs", 
-            style="""
-                color: #770538; 
-                font-weight: 600; 
-                text-align: center; 
-                margin-bottom: 40px; 
-                background: transparent !important;
-                text-shadow: 0 2px 4px rgba(119, 5, 56, 0.1);
-                letter-spacing: 0.5px;
-            """,
-        ),
+        # ui.h2(
+        #     "Matching CEseek Functional Motifs to CistromeDB Motifs", 
+        #     style="""
+        #         color: #770538; 
+        #         font-weight: 600; 
+        #         text-align: center; 
+        #         margin-bottom: 40px; 
+        #         background: transparent !important;
+        #         text-shadow: 0 2px 4px rgba(119, 5, 56, 0.1);
+        #         letter-spacing: 0.5px;
+        #     """,
+        # ),
 
         # ===== SECTION 1: Clustering Visualization =====
         ui.card(
@@ -54,7 +54,7 @@ def cistrome_match_ui():
 # ========= SERVER =========
 @module.server
 def cistrome_match_server(input: Inputs, output: Outputs, session: Session):
-    html_filename = "cistrome_match/tomtom.functional_CEs_to_cistromeDB_denovo_thresh_001.html"
+    html_filename = "cistrome_match/tomtom.functional_CEs_to_cistromeDB_denovo_thresh_0001.html"
 
     @output
     @render.ui
@@ -99,8 +99,7 @@ def cistrome_match_server(input: Inputs, output: Outputs, session: Session):
                 style="text-decoration: none; display: inline-block; background: transparent !important;"
             ),
             style="""
-                text-align: center; 
-                padding: 80px 30px; 
+                text-align: center;
                 background: transparent !important;
             """
         )

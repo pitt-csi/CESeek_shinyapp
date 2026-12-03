@@ -15,18 +15,18 @@ app_dir = Path(__file__).parent
 def clustering_ui():
     return ui.div(
         # Main header - enhanced styling
-        ui.h2(
-            "CE Clustering Analysis", 
-            style="""
-                color: #770538; 
-                font-weight: 600; 
-                text-align: center; 
-                margin-bottom: 40px; 
-                background: transparent !important;
-                text-shadow: 0 2px 4px rgba(119, 5, 56, 0.1);
-                letter-spacing: 0.5px;
-            """
-        ),
+        # ui.h2(
+        #     "CE Clustering Analysis", 
+        #     style="""
+        #         color: #770538; 
+        #         font-weight: 600; 
+        #         text-align: center; 
+        #         margin-bottom: 40px; 
+        #         background: transparent !important;
+        #         text-shadow: 0 2px 4px rgba(119, 5, 56, 0.1);
+        #         letter-spacing: 0.5px;
+        #     """
+        # ),
         
         # ===== SECTION 1: Clustering Visualization =====
         ui.card(
@@ -99,7 +99,6 @@ def clustering_server(input: Inputs, output: Outputs, session: Session):
             ),
             style="""
                 text-align: center; 
-                padding: 80px 30px; 
                 background: transparent !important;
             """
         )

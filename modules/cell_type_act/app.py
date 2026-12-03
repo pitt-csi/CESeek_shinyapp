@@ -12,12 +12,12 @@ app_dir = Path(__file__).parent
 def cell_type_act_ui():
     return ui.page_sidebar(
         ui.sidebar(
-            ui.h4("🔬 Motifs", style="color: #003594; margin-bottom: 1rem;"),
+            ui.h4("🔬 Cell Type Activity Plots", style="color: #003594; margin-bottom: 1rem;"),
             ui.output_ui("motif_options_ui"),
             ui.hr(),
             ui.div(
                 ui.p(
-                    "💡 Select a motif to visualize cell type activity.",
+                    "💡 Select a CE to visualize cell type activity.",
                     style="font-size: 0.90em; color: #A23B72; font-style: italic;",
                 )
             ),
@@ -32,13 +32,13 @@ def cell_type_act_ui():
             ),
             width=1,
         ),
-        title=ui.div(
-            ui.h2(
-                "CE motif cell type specific activity",
-                style="color: #770538; font-weight: 600; margin: 0;"
-            ),
-            style="width: 100%; display: flex; justify-content: center; align-items: center;"
-        ),
+        # title=ui.div(
+        #     ui.h2(
+        #         "CE motif cell type specific activity",
+        #         style="color: #770538; font-weight: 600; margin: 0;"
+        #     ),
+        #     style="width: 100%; display: flex; justify-content: center; align-items: center;"
+        # ),
         fillable=True,
     )
 
@@ -95,7 +95,7 @@ def cell_type_act_server(input: Inputs, output: Outputs, session: Session):
                         ui.tags.i(
                             class_="fas fa-dna", style="margin-right: 0.5rem;"
                         ),
-                        "Motif",
+                        "CEs",
                         style="font-weight: 600;",
                     ),
                     choices=motif_list,
@@ -103,7 +103,7 @@ def cell_type_act_server(input: Inputs, output: Outputs, session: Session):
                     width="100%",
                 ),
                 ui.div(
-                    f"🧬 {len(motif_list)} motif configuration(s) available",
+                    f"🧬 {len(motif_list)} Composite Element configuration(s) available",
                     style=(
                         "font-size: 0.85em; color: #666; margin-top: 0.5rem;"
                     ),
@@ -174,7 +174,7 @@ def cell_type_act_server(input: Inputs, output: Outputs, session: Session):
                     ui.div(
                         ui.div(
                             ui.tags.strong(
-                                "Motif: ", style="color: #A23B72;"
+                                "CE: ", style="color: #A23B72;"
                             ),
                             selected_motif,
                         ),

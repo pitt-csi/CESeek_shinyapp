@@ -13,13 +13,13 @@ def mpra_ui():
     return ui.page_sidebar(
         # Sidebar layout with input controls
         ui.sidebar(
-            ui.h4("🔬 MPRA Controls", style="color: #003594; margin-bottom: 1rem;"),
+            ui.h4("🔬 MPRA activities", style="color: #003594; margin-bottom: 1rem;"),
             ui.output_ui("cell_options_ui"),
             ui.output_ui("motif_options_ui"),
             ui.hr(),
             ui.div(
                 ui.p(
-                    "💡 Select a cell type and motif to visualize MPRA activity.",
+                    "💡 Select a cell type and CE to visualize MPRA activity.",
                     style="font-size: 0.90em; color: #A23B72; font-style: italic;"
                 )
             ),
@@ -28,25 +28,25 @@ def mpra_ui():
         # Main layout
         ui.layout_column_wrap(
             ui.card(
-                ui.card_header(
-                    ui.div(
-                        "📈 Motif Activity Plot",
-                        style="font-size: 1.2em; font-weight: 600;"
-                    )
-                ),
+                # ui.card_header(
+                #     ui.div(
+                #         "📈 Motif Activity Plot",
+                #         style="font-size: 1.2em; font-weight: 600;"
+                #     )
+                # ),
                 ui.output_ui("plot_motif_activity_in_cell_type"),
                 fill=True,
                 full_screen=True,
             ),
             width=1,
         ),
-        title=ui.div(
-            ui.h2(
-                "MPRA Motif Activity Visualization",
-                style="color: #770538; font-weight: 600; margin: 0;"
-            ),
-            style="width: 100%; display: flex; justify-content: center; align-items: center;"
-        ),
+        # title=ui.div(
+        #     ui.h2(
+        #         "MPRA Motif Activity Visualization",
+        #         style="color: #770538; font-weight: 600; margin: 0;"
+        #     ),
+        #     style="width: 100%; display: flex; justify-content: center; align-items: center;"
+        # ),
         fillable=True,
     )
 
@@ -135,7 +135,7 @@ def mpra_server(input: Inputs, output: Outputs, session: Session):
                     "motif", 
                     ui.div(
                         ui.tags.i(class_="fas fa-dna", style="margin-right: 0.5rem;"),
-                        "Motif",
+                        "CEs",
                         style="font-weight: 600;"
                     ),
                     choices=sorted(motif_list), 
@@ -143,13 +143,13 @@ def mpra_server(input: Inputs, output: Outputs, session: Session):
                     width="100%"
                 ),
                 ui.div(
-                    f"🧬 {len(motif_list)} motif configuration(s) available for {selected_ct}",
+                    f"🧬 {len(motif_list)} Composite Element configuration(s) available for {selected_ct}",
                     style="font-size: 0.85em; color: #666; margin-top: 0.5rem;"
                 )
             )
         except Exception as e:
             return ui.div(
-                f"❌ Error loading motifs: {str(e)}",
+                f"❌ Error loading CEs: {str(e)}",
                 style="padding: 1rem; background-color: #ffebee; border-radius: 8px; color: #c62828;"
             )
     
@@ -180,9 +180,9 @@ def mpra_server(input: Inputs, output: Outputs, session: Session):
                         ui.tags.i(class_="fas fa-dna", style="font-size: 3rem; color: #ce93d8; margin-bottom: 1rem;"),
                         style="text-align: center;"
                     ),
-                    ui.h4("Select a Motif", style="color: #7b1fa2; text-align: center;"),
+                    ui.h4("Select a CE", style="color: #7b1fa2; text-align: center;"),
                     ui.p(
-                        f"Cell type '{selected_ct}' selected. Now choose a motif.",
+                        f"Cell type '{selected_ct}' selected. Now choose a CE.",
                         style="text-align: center; color: #666;"
                     ),
                     style="display: flex; flex-direction: column; justify-content: center; align-items: center; height: 400px; background-color: #f3e5f5; border-radius: 12px; padding: 2rem;"
@@ -201,7 +201,7 @@ def mpra_server(input: Inputs, output: Outputs, session: Session):
                             style="margin-right: 2rem;"
                         ),
                         ui.div(
-                            ui.tags.strong("Motif: ", style="color: #A23B72;"),
+                            ui.tags.strong("CE: ", style="color: #A23B72;"),
                             selected_motif,
                         ),
                         style="display: flex; justify-content: center; align-items: center; padding: 1rem; background-color: #f8f8fb; border-radius: 8px; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;"

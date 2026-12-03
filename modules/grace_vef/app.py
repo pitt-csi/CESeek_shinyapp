@@ -13,7 +13,8 @@ def grace_vef_ui():
     return ui.page_sidebar(
         # Sidebar layout with input controls
         ui.sidebar(
-            ui.h4("🔬 GRACE VEF Controls", style="color: #003594; margin-bottom: 1rem;"),
+            ui.h4("🔬 Variant Impact Plots", style="color: #003594; margin-bottom: 1rem;"),
+            ui.output_ui("variant_source_ui"),
             ui.output_ui("variant_options_ui"),
             ui.hr(),
             ui.div(
@@ -22,7 +23,7 @@ def grace_vef_ui():
                     style="font-size: 0.90em; color: #555; font-style: italic;"
                 ),
                 ui.p(
-                    "🧬 GRACE predicts regulatory activity changes.",
+                    "🧬 The variant is centered at: position 24 for curated and position 25 for validated",
                     style="font-size: 0.85em; color: #A23B72;"
                 )
             ),
@@ -31,25 +32,25 @@ def grace_vef_ui():
         # Main layout
         ui.layout_column_wrap(
             ui.card(
-                ui.card_header(
-                    ui.div(
-                        "📈 Variant Effect Prediction",
-                        style="font-size: 1.2em; font-weight: 600;"
-                    )
-                ),
+                # ui.card_header(
+                #     ui.div(
+                #         "📈 Variant Effect Prediction",
+                #         style="font-size: 1.2em; font-weight: 600;"
+                #     )
+                # ),
                 ui.output_ui("plot_variant_activity"),
                 fill=True,
                 full_screen=True,
             ),
             width=1,
         ),
-        title=ui.div(
-            ui.h2(
-                "GRACE Variant Effect Prediction",
-                style="color: #770538; font-weight: 600; margin: 0;"
-            ),
-            style="width: 100%; display: flex; justify-content: center; align-items: center;"
-        ),
+        # title=ui.div(
+        #     ui.h2(
+        #         "GRACE Variant Effect Prediction",
+        #         style="color: #770538; font-weight: 600; margin: 0;"
+        #     ),
+        #     style="width: 100%; display: flex; justify-content: center; align-items: center;"
+        # ),
         fillable=True,
     )
 
@@ -57,17 +58,39 @@ def grace_vef_ui():
 # ========= SERVER =========
 @module.server
 def grace_vef_server(input: Inputs, output: Outputs, session: Session):
+    
+    @output
+    @render.ui
+    def variant_source_ui():
+        # radio selection for source (curated / validated)
+        variant_source_choices = ["Curated", "Validated"]
+        variant_source_default = variant_source_choices[0]
+
+        # UI element (can be included in the returned UI)
+        return ui.input_radio_buttons(
+            "variant_source",
+            ui.div(
+                ui.tags.i(class_="fas fa-filter", style="margin-right: 0.5rem;"),
+                "Source",
+                style="font-weight: 600;"
+            ),
+            choices=variant_source_choices,
+            selected=variant_source_default,
+            inline=True,
+            width="100%"
+        )
+
 
     @output
     @render.ui
     def variant_options_ui():
         try:
-            data_dir = Path(app_dir) / "data"
+            data_dir = Path(app_dir) / "data" / input.variant_source()
             
             if not data_dir.exists():
                 return ui.div(
                     ui.tags.i(class_="fas fa-exclamation-triangle", style="color: #ff6b6b;"),
-                    " No data directory found.",
+                    "No data directory found.",
                     style="padding: 1rem; background-color: #ffebee; border-radius: 8px; color: #c62828;"
                 )
 
@@ -125,7 +148,20 @@ def grace_vef_server(input: Inputs, output: Outputs, session: Session):
                     style="display: flex; flex-direction: column; justify-content: center; align-items: center; height: 400px; background-color: #f3e5f5; border-radius: 12px; padding: 2rem;"
                 )
 
-            svg_path = Path(app_dir) / "data" / f"{selected_variant}.GRACE.svg"
+            svg_path = Path(app_dir) / "data" / input.variant_source()/ f"{selected_variant}.GRACE.svg"
+            disease_map_path = Path(app_dir) / "data" / "variant_disease_map.tsv"
+            disease_map = pd.read_csv(disease_map_path, sep="\t", header=0)
+            if input.variant_source() == "Curated":
+                try:
+                    associated_disease = disease_map.loc[disease_map["rsid"] == selected_variant, "diseases"].values[0]
+                except:
+                    associated_disease = "Unknown"
+            else:
+                try:
+                    variant_id = selected_variant.split(":")[0]  # Extract rsID from the filename
+                    associated_disease = disease_map.loc[disease_map["rsid"] == variant_id, "diseases"].values[0]
+                except:
+                    associated_disease = "Unknown"
 
             if svg_path.exists():
                 svg_content = svg_path.read_text()
@@ -133,8 +169,12 @@ def grace_vef_server(input: Inputs, output: Outputs, session: Session):
                     # Info banner
                     ui.div(
                         ui.div(
-                            ui.tags.strong("Variant Configuration: ", style="color: #A23B72;"),
+                            ui.tags.strong("Variant ID: ", style="color: #A23B72;"),
                             selected_variant,
+                        ),
+                        ui.div(
+                            ui.tags.strong("Associated Disease: ", style="color: #A23B72;"),
+                            associated_disease
                         ),
                         ui.div(
                             ui.tags.span("📊 ", style="margin-right: 0.5rem;"),

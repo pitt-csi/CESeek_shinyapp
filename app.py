@@ -1,91 +1,100 @@
 from pathlib import Path
 import datetime
-
 from shiny import App, render, ui, reactive
 
 app_dir = Path(__file__).parent
+
+# Update this when the app content changes (shown in the footer).
+LAST_UPDATED = "2026-12-03"
 
 # -------------------------------------------------------------------
 # Analysis registry: (dataset, analysis_id) -> module UI/server
 # -------------------------------------------------------------------
 ANALYSIS_REGISTRY = {
     ("manuscript", "1"): {
-        "label": "Candidate CEs (CEseek)",
-        "description": "Clustering of CEseek-predicted candidate composite elements (cCEs).",
+        "label": "Candidate CEs",
+        "description": "Motif clustering of candidate composite elements (cCEs) predicted by CEseek in hematopoietic and immune cell types (ImmGen OCRs) (Yoshida, et al., Cell 176:897-912, 2019).",
         "ui": ("modules.clustering.app", "clustering_ui"),
         "server": ("modules.clustering.app", "clustering_server"),
         "ns": "clus",
     },
     ("manuscript", "2"): {
-        "label": "CE MPRA activity plots",
-        "description": "Plots of MPRA-measured transcriptional activities of indicated CEs, including those of mutant sequences and reference constituent simple motifs.",
+        "label": "Functional cCEs",
+        "description": "Plots of MPRA-measured transcriptional activities of indicated cCEs, including those of mutant sequences and reference constituent simple motifs. Sequence logos (PWMs) represent cCEs, while bar plots show the transcriptional activities of the paired wild-type oligonucleotides and their mutated variants. The dashed lines relate activity of each wildtype oligonucleotide with its mutant counterparts.",
         "ui": ("modules.mpra.app", "mpra_ui"),
         "server": ("modules.mpra.app", "mpra_server"),
         "ns": "mpra",
     },
     ("manuscript", "3"): {
-        "label": "TF binding validation to CEs (in vitro)",
-        "description": "Matches between CEs and cooperative TF binding motifs derived from CAP-SELEX (Jolma, et al. Nature (2015) and Xie, et al. Nature (2025)).",
+        "label": "CEs x CAP-SELEX CEs",
+        "description": "Matching of CEs with CAP-SELEX motifs, the latter reflect cooperative DNA binding of indicated transcription factors in vitro (Jolma et al., Nature 527:384-388, 2015; Xie et al., Nature, 641:1329-1338, 2025).",
         "ui": ("modules.cap_match.app", "cap_match_ui"),
         "server": ("modules.cap_match.app", "cap_match_server"),
         "ns": "capmatch",
     },
     ("manuscript", "4"): {
-        "label": "TF binding validation to CEs (in vivo)",
-        "description": "Matches between CEs and cooperative TF binding motifs derived from Cistrome ChIP-seq datasets.",
+        "label": "CEs x CistromeDB CEs",
+        "description": ui.HTML("Matching of CEs with <i>de novo</i> motifs enriched in referenced CistromeDB ChIP-seq datasets. The latter are enriched in genomic regions bound by indicated TFs in vivo (Zheng, et al. Nucleic acids research 47:D729-D735, 2019)."),
         "ui": ("modules.cistrome_match.app", "cistrome_match_ui"),
         "server": ("modules.cistrome_match.app", "cistrome_match_server"),
         "ns": "cistromematch",
     },
     ("manuscript", "5"): {
-        "label": "CE motif contribution plots (GRACE, ChromBPNet, AlphaGenome)",
-        "description": "Base-resolution contribution scores showing each CE’s predicted impact on transcription (GRACE), chromatin accessibility (ChromBPNet), and histone modifications (AlphaGenome).",
+        "label": "CE contribution plots",
+        "description": "Base pair resolution contribution plots of indicated CEs, along with their constituent simple motifs, on transcription and chromatin accessibility for all the motif containing OCR sequences in the indicated cells. The plots are derived from GRACE and ChromBPNet models, respectively. Displayed CEs were selected based on CE PWM and GRACE CWM matches with p-value < 0.05.",
         "ui": ("modules.contribution.app", "contribution_ui"),
         "server": ("modules.contribution.app", "contribution_server"),
         "ns": "contri",
     },
     ("manuscript", "6"): {
-        "label": "CE configuration activity plots (GRACE, ChromBPNet)",
-        "description": "Model-based activity predictions for all CE configurations with different orientations and spacings across tested motif pairs.",
+        "label": "CE configuration plots",
+        "description": "GRACE and ChromBPNet-based activity predictions for indicated CE configurations with various orientations and spacings of their constituent simple motifs (n=64). Heatmaps show predicted activity for displayed configurations based on motif containing OCR sequences in the indicated cells. Displayed configurations were selected based on Pearson R >= 0.6 between GRACE and ChromBPNet predictions. Top panel shows GRACE-predicted transcriptional activity (log₂FC). Bottom panel shows ChromBPNet-predicted chromatin accessibility contribution. The median predicted activity for each configuration is indicated.",
         "ui": ("modules.activity.app", "activity_ui"),
         "server": ("modules.activity.app", "activity_server"),
-        "ns": "cta",
+        "ns": "act",
     },
     ("manuscript", "7"): {
-        "label": "CE cell type-specific activity plots (AlphaGenome)",
-        "description": "CE activity patterns across diverse cell types derived from AlphaGenome models of DNase-seq and histone marks.",
+        "label": "CE cell type activity plots",
+        "description": ui.HTML("CE activity contribution plots for indicated cell types based on AlphaGenome (Avsec, et al., Nature 649:1206–1218, 2026) DNase-seq models.<br/>Note: We are currently integrating all experimentally validated CEs into this module and will continue to update the dataset regularly."),
         "ui": ("modules.cell_type_act.app", "cell_type_act_ui"),
         "server": ("modules.cell_type_act.app", "cell_type_act_server"),
         "ns": "cta",
     },
     ("manuscript", "8"): {
-        "label": "Variant impact contribution plots (GRACE)",
-        "description": "Predicted impact of emVARs on transcriptional activity, including visualizations of CE contributions to variant effects.",
+        "label": "Variant impact contribution plots",
+        "description": ui.HTML("Predicted effects of variants associated with autoimmune diseases on transcriptional activity based on the GRACE model in human GM12878 B cells. “Curated” GWAS variants were obtained from PICS2 and Pan-UK Biobank collections and are associated with over 30 autoimmune diseases.  The “Validated” variants are from Fu, et al. Human Genetics and Genomics Advances 5:100279, 2024. In the former set of sequences, the variants are centered at position 24 and in the latter set at position 25. In both sets GRACE is used to predict impact on transcriptional activity (loss- or gain-of-function) and provide an interpretation of likely TF motif (simple or CE)."),
         "ui": ("modules.grace_vef.app", "grace_vef_ui"),
         "server": ("modules.grace_vef.app", "grace_vef_server"),
         "ns": "grace",
     },
     ("resource", "9"): {
-        "label": "CAP-SELEX",
-        "description": "Clustering of CAP-SELEX CEs.",
+        "label": "CAP-SELEX CEs",
+        "description": "Motif clustering of CAP-SELEX CEs (Jolma et al., Nature 527:384-388, 2015; Xie et al., Nature, 641:1329-1338, 2025).",
         "ui": ("modules.cap_selex.app", "cap_selex_ui"),
         "server": ("modules.cap_selex.app", "cap_selex_server"),
         "ns": "cap",
     },
-    ("resource", "10"): {
-        "label": "TransCompel Collection",
-        "description": "A set of 322 literature-derived CEs with their annotated pairs of TF motifs.",
-        "ui": ("modules.transcompel.app", "transcompel_ui"),
-        "server": ("modules.transcompel.app", "transcompel_server"),
-        "ns": "transcompel",
-    },
+    # ("resource", "10"): {
+    #     "label": "TransCompel Collection",
+    #     "description": "A set of 322 literature-derived CEs with their annotated pairs of TF motifs.",
+    #     "ui": ("modules.transcompel.app", "transcompel_ui"),
+    #     "server": ("modules.transcompel.app", "transcompel_server"),
+    #     "ns": "transcompel",
+    # },
     ("resource", "11"): {
-        "label": "Clustering CESeek and JASPAR Simple Motif",
-        "description": "Clustering analysis showing alignment of CEseek simple motifs with JASPAR 2024 CORE Vertebrates motifs.",
+        "label": "Curated simple motifs clustered with JASPAR motifs",
+        "description": "Motif clustering of curated CEseek simple motifs with JASPAR 2024 CORE Vertebrates motifs.",
         "ui": ("modules.clus_jas.app", "clus_jas_ui"),
         "server": ("modules.clus_jas.app", "clus_jas_server"),
         "ns": "clusjas",
     },
+    ("manuscript", "9"): {
+        "label": "CE ISM plots",
+        "description": "TomTom reports comparing position weight matrices (PWMs) derived from GRACE-based in silico saturation mutagenesis (ISM) to CEseek PWMs. For each designed 30 bp cCE sequences in the TF motif MPRA library, GRACE was used to assign base-resolution activity contribution scores using ISM. For each CE, contribution profiles from up to four CE-containing sequences were converted into PWMs and compared with the corresponding CEseek PWM. In the TomTom HTML report, “Query Motifs” represent the PWMs derived from ISM for individual CE-containing sequences, while “Matches” display alignments between the CEseek PWM (top) and the GRACE-derived, ISM-based PWMs (bottom), along with their associated p-values and FDR scores assessing similarity.",
+        "ui": ("modules.ce_ism.app", "ce_ism_ui"),
+        "server": ("modules.ce_ism.app", "ce_ism_server"),
+        "ns": "ceism",
+    }
 }
 # -------------------------------------------------------------------
 # App CSS
@@ -268,6 +277,11 @@ h1, h2, h3, h4, h5, h6 {
   padding: var(--space-lg);
 }
 
+.svg-container svg {
+    width: auto !important;
+    height: auto !important;
+}
+
 .analysis-card {
   margin-top: var(--space-lg);
 }
@@ -335,27 +349,27 @@ app_ui = ui.page_fluid(
     # Header
     ui.div(
         ui.h1(
-            "Expanding the DNA Motif Lexicon of the Transcriptional Regulatory Code",
+            "Transcriptional Composite Element Portal",
             class_="mb-3",
             style=(
                 "font-weight: 800; letter-spacing: 0.5px; color: #003594; "
                 "margin-top: 40px;"
             ),
         ),
+        # ui.h4(
+        #     "Data Portal • v0.1.1",
+        #     class_="mt-4 mb-2",
+        #     style="letter-spacing: 0.5px; color: #555;",
+        # ),
         ui.h4(
-            "Data Portal • v0.1.1",
-            class_="mt-4 mb-2",
-            style="letter-spacing: 0.5px; color: #555;",
-        ),
-        ui.h6(
             "Singh Lab, University of Pittsburgh (2026)",
             class_="mt-4 mb-3",
             style="color: #555; font-size: 1.2em;",
         ),
         ui.div(
             ui.a(
-                "📄 Manuscript @ bioRxiv",
-                href="https://www.biorxiv.org/content/10.1101/2025.07.09.662874v1",
+                "📄 Manuscript @ Nature",
+                href="https://www.nature.com/articles/s41586-026-11356-z",
                 target="_blank",
                 class_="btn btn-outline-primary",
                 style="padding: 4px 16px; margin-right: 12px;",
@@ -383,9 +397,7 @@ app_ui = ui.page_fluid(
             ui.card_header("Getting Started", style="font-size: 1.2em; text-align: center;"),
             ui.panel_well(
             ui.p(
-                "Welcome! This app provides interactive tools for exploring GRACE, "
-                "a deep learning model for predicting the regulatory activity of "
-                "short DNA sequences.",
+                "Welcome! This app provides interactive tools for exploring candidate as well as validated transcriptional composite elements (CEs) based on the CEseek-MPRA-GRACE framework.",
                 style="font-size: 1.05em;",
             ),
             ui.p(
@@ -411,38 +423,43 @@ app_ui = ui.page_fluid(
                         class_="nav-pill premium-rose-btn"
                     ),
                     ui.input_action_button(
-                        "btn_manuscript_2", 
-                        "CE MPRA activity", 
-                        class_="nav-pill premium-rose-btn"
-                    ),
-                    ui.input_action_button(
                         "btn_manuscript_3", 
-                        "TF binding (in vitro)", 
+                        "CEs x CAP-SELEX CEs", 
                         class_="nav-pill premium-rose-btn"
                     ),
                     ui.input_action_button(
                         "btn_manuscript_4", 
-                        "TF binding (in vivo)", 
+                        ui.HTML("CEs x CistromeDB CEs"),
+                        class_="nav-pill premium-rose-btn"
+                    ),
+                    ui.input_action_button(
+                        "btn_manuscript_2", 
+                        "Functional cCEs", 
+                        class_="nav-pill premium-rose-btn"
+                    ),
+                    ui.input_action_button(
+                        "btn_manuscript_9", 
+                        "CE ISM plots", 
                         class_="nav-pill premium-rose-btn"
                     ),
                     ui.input_action_button(
                         "btn_manuscript_5", 
-                        "CE contributions", 
+                        "CE contribution plots", 
                         class_="nav-pill premium-rose-btn"
                     ),
                     ui.input_action_button(
                         "btn_manuscript_6", 
-                        "CE configurations", 
+                        "CE configuration plots", 
                         class_="nav-pill premium-rose-btn"
                     ),
                     ui.input_action_button(
                         "btn_manuscript_7", 
-                        "Cell type activity", 
+                        "CE cell type activity plots", 
                         class_="nav-pill premium-rose-btn"
                     ),
                     ui.input_action_button(
                         "btn_manuscript_8", 
-                        "Variant impact", 
+                        "Variant impact contribution plots", 
                         class_="nav-pill premium-rose-btn"
                     ),
                     ui.input_action_button(
@@ -499,7 +516,7 @@ app_ui = ui.page_fluid(
                 target="_blank",
             ),
         ),
-        ui.p("Last updated: ", str(datetime.date.today().isoformat())),
+        ui.p("Last updated: ", LAST_UPDATED),
         class_="text-center mt-4 mb-4",
         style="font-size: 0.98em; color: #555;",
     ),
@@ -526,17 +543,17 @@ def server(input, output, session):
             ui.div(
                 ui.input_action_button(
                     "btn_resource_9", 
-                    "CAP-SELEX", 
+                    "CAP-SELEX CEs", 
                     class_="nav-pill premium-rose-btn"
                 ),
-                ui.input_action_button(
-                    "btn_resource_10", 
-                    "TransCompel Collection", 
-                    class_="nav-pill premium-rose-btn"
-                ),
+                # ui.input_action_button(
+                #     "btn_resource_10", 
+                #     "TransCompel Collection", 
+                #     class_="nav-pill premium-rose-btn"
+                # ),
                 ui.input_action_button(
                     "btn_resource_11", 
-                    "CESeek–JASPAR Motif Clustering", 
+                    "Curated simple motifs clustered with JASPAR motifs", 
                     class_="nav-pill premium-rose-btn"
                 ),
                 style="display: flex; flex-wrap: wrap; gap: 12px; padding: 12px 8px;",
@@ -585,6 +602,11 @@ def server(input, output, session):
     def _click_m8():
         current_selection.set("manuscript_8")
 
+    @reactive.Effect
+    @reactive.event(input.btn_manuscript_9)
+    def _click_m9():
+        current_selection.set("manuscript_9")
+
     # --- Resources main button: toggle visibility -------------------
     @reactive.Effect
     @reactive.event(input.btn_resources)
@@ -597,10 +619,10 @@ def server(input, output, session):
     def _click_r9():
         current_selection.set("resource_9")
 
-    @reactive.Effect
-    @reactive.event(input.btn_resource_10)
-    def _click_r10():
-        current_selection.set("resource_10")
+    # @reactive.Effect
+    # @reactive.event(input.btn_resource_10)
+    # def _click_r10():
+    #     current_selection.set("resource_10")
 
     @reactive.Effect
     @reactive.event(input.btn_resource_11)
@@ -629,50 +651,66 @@ def server(input, output, session):
                 style="color: #770538; font-weight: 600; text-align: center; font-size: 1.1rem;",
             )
 
-        print("Loading analysis module:", cfg["label"])
+        # print("Loading analysis module:", cfg["label"])
 
-        # Description box - FULLY TRANSPARENT
-        description_box = ui.card(
-            ui.p(
-                f"Description: {cfg['description']}",
-                style="color: #770538; text-align: center; font-weight: 500; font-size: 1.2em; line-height: 1.6;",
-            ),
-            style="""
-                background: transparent !important; 
-                box-shadow: none !important; 
-                border: none !important; 
-                padding: 0;
-            """,
-        )
+        # # Description box - FULLY TRANSPARENT
+        # description_box = ui.card(
+        #     ui.p(
+        #         f"Description: {cfg['description']}",
+        #         style="color: #770538; text-align: center; font-weight: 500; font-size: 1.2em; line-height: 1.6;",
+        #     ),
+        #     style="""
+        #         background: transparent !important; 
+        #         box-shadow: none !important; 
+        #         border: none !important; 
+        #         padding: 0;
+        #     """,
+        # )
 
         # Module UI box - FULLY TRANSPARENT
         mod_path, ui_name = cfg["ui"]
         ns = cfg["ns"]
         mod = __import__(mod_path, fromlist=[ui_name])
         ui_fun = getattr(mod, ui_name)
-        module_ui = ui.card(
-            ui_fun(ns),
-            style="""
-                background: transparent !important; 
-                box-shadow: none !important; 
-                border: none !important; 
-                padding: 0;
-                margin: 0;
-            """,
-        )
+        module_ui = ui.div(
+            ui.h3(
+                cfg["label"],
+                style="""
+                    color:#770538;
+                    text-align:center;
+                    font-weight:500;
+                    font-size:2.4em;
+                    line-height:1.6;
+                """
+            ),
 
-        # Return them stacked with separator
-        return ui.TagList(
-            description_box, 
-            ui.hr(style="border-color: rgba(119, 5, 56, 0.2); margin: 2rem 0;"),
-            module_ui
+            ui.p(
+                ui.HTML(f"Description: {cfg['description']}"),
+                style="""
+                    color:#770538;
+                    text-align:center;
+                    font-size:1.2em;
+                    line-height:1.6;
+                """
+            ),
+
+            ui_fun(ns),
+
+            # style="""
+            #     display:flex;
+            #     flex-direction:column;
+            #     gap:0.25rem;
+            #     padding:0;
+            #     margin:0;
+            # """
         )
+        return module_ui
 
     # --- Dynamic analysis server -----------------------------------
     @reactive.Effect
     def _dynamic_analysis_server():
         cfg = _get_analysis_config()
-        print("Config:", cfg)
+        # print("Config:", cfg)
         if cfg is None:
             return
         mod_path, server_name = cfg["server"]
@@ -694,5 +732,6 @@ app = App(
         "/cap_match": str(app_dir / "modules" / "cap_match" / "www"),
         "/cistrome_match": str(app_dir / "modules" / "cistrome_match" / "www"),
         "/clus_jas": str(app_dir / "modules" / "clus_jas" / "www"),
+        "/ce_ism": str(app_dir / "modules" / "ce_ism" / "data"),
     },
 )

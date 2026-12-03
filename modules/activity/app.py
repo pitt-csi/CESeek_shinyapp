@@ -14,13 +14,13 @@ def activity_ui():
     return ui.page_sidebar(
         # Sidebar layout with input controls
         ui.sidebar(
-            ui.h4("🔬 Contribution Scores Controls", style="color: #003594; margin-bottom: 1rem;"),
+            ui.h4("🔬 CE Configuration Plots", style="color: #003594; margin-bottom: 1rem;"),
             ui.output_ui("cell_options_ui"),
             ui.output_ui("motif_options_ui"),
             ui.hr(),
             ui.div(
                 ui.p(
-                    "💡 Select a cell type and motif to visualize contribution scores.",
+                    "💡 Select a cell type and motif pair to visualize configuration plots.",
                     style="font-size: 0.90em; color: #A23B72; font-style: italic;"
                 )
             ),
@@ -29,12 +29,12 @@ def activity_ui():
         # Main layout
         ui.layout_column_wrap(
             ui.card(
-                ui.card_header(
-                    ui.div(
-                        "📈 Contribution Scores Plot",
-                        style="font-size: 1.2em; font-weight: 600;"
-                    )
-                ),
+                # ui.card_header(
+                #     ui.div(
+                #         "📈 Contribution Scores Plot",
+                #         style="font-size: 1.2em; font-weight: 600;"
+                #     )
+                # ),
                 ui.output_ui("plot_motif_activity_in_cell_type"),
                 fill=True,
                 full_screen=True,
@@ -42,13 +42,13 @@ def activity_ui():
             width=1,
             style="background-color: transparent;"
         ),
-        title=ui.div(
-            ui.h2(
-                "CE motif contribution plots ",
-                style="color: #770538; font-weight: 600; margin: 0;"
-            ),
-            style="width: 100%; display: flex; justify-content: center; align-items: center;"
-        ),
+        # title=ui.div(
+        #     ui.h2(
+        #         "CE motif contribution plots ",
+        #         style="color: #770538; font-weight: 600; margin: 0;"
+        #     ),
+        #     style="width: 100%; display: flex; justify-content: center; align-items: center;"
+        # ),
         fillable=True,
     )
 
@@ -57,6 +57,38 @@ def activity_ui():
 @module.server
 def activity_server(input: Inputs, output: Outputs, session: Session):
 
+    def motif_to_display(motif_list):
+        motif2display_dict = {}
+        used = set()
+        for motif in motif_list:
+            # # A.B or A.B:C  -> A::B
+            # if "." in motif and (":" not in motif or motif.index(".") < motif.index(":")):
+            #     a, rest = motif.split(".", 1)
+            #     b = rest.split(":")[0]
+            #     display =  f"{a}::{b}"
+
+            # # A:B.C or A:B.C:D -> A::C
+            # elif ":" in motif and "." in motif:
+            #     a = motif.split(":")[0]
+            #     c = motif.split(".")[1].split(":")[0]
+            #     display = f"{a}::{c}"
+            # else:
+            #     display = motif
+            # simple replacement
+            display = motif.replace(".", "::")
+            
+            # enforce uniqueness
+            if display in used:
+                display = motif
+
+            motif2display_dict[motif] = display
+            used.add(display)
+
+        # Reverse the dictionary to ensure display names are unique keys
+        global display2motif_dict
+        display2motif_dict = {v: k for k, v in motif2display_dict.items()}
+        return motif2display_dict, display2motif_dict
+    
     @output
     @render.ui
     def cell_options_ui():
@@ -65,7 +97,7 @@ def activity_server(input: Inputs, output: Outputs, session: Session):
             if not data_dir.exists():
                 return ui.div(
                     ui.tags.i(class_="fas fa-exclamation-triangle", style="color: #ff6b6b;"),
-                    " No data directory found.",
+                    "No data directory found.",
                     style="padding: 1rem; background-color: #ffebee; border-radius: 8px; color: #c62828;"
                 )
             
@@ -128,8 +160,10 @@ def activity_server(input: Inputs, output: Outputs, session: Session):
             # find *.activity.svg files for that cell type
             svg_files = list(cell_dir.glob(f"*.svg"))
             motif_list = [f.name.removeprefix("heatmap.CE_configuration_activity_from_bigwig.").removesuffix(".svg") for f in svg_files]
+            display_dict, _ = motif_to_display(motif_list)
+            display_list = sorted(display_dict.values())
 
-            if not motif_list:
+            if not display_list:
                 return ui.div(
                     ui.tags.i(class_="fas fa-dna", style="color: #ff9800; margin-right: 0.5rem;"),
                     f"No motif files found for {selected_ct}",
@@ -141,15 +175,15 @@ def activity_server(input: Inputs, output: Outputs, session: Session):
                     "motif", 
                     ui.div(
                         ui.tags.i(class_="fas fa-dna", style="margin-right: 0.5rem;"),
-                        "Motif",
+                        "Motif Pair",
                         style="font-weight: 600;"
                     ),
-                    choices=sorted(motif_list), 
-                    selected=motif_list[0],
+                    choices=display_list, 
+                    selected=display_list[0],
                     width="100%"
                 ),
                 ui.div(
-                    f"🧬 {len(motif_list)} motif configuration(s) available for {selected_ct}",
+                    f"🧬 {len(display_list)} motif pairs available for {selected_ct}",
                     style="font-size: 0.85em; color: #666; margin-top: 0.5rem;"
                 )
             )
@@ -165,7 +199,8 @@ def activity_server(input: Inputs, output: Outputs, session: Session):
     def plot_motif_activity_in_cell_type():
         try:
             selected_ct = input.ct()
-            selected_motif = input.motif()
+            selected_motif =  display2motif_dict[input.motif()] #input.motif()
+
             
             if not selected_ct:
                 return ui.div(
@@ -187,9 +222,9 @@ def activity_server(input: Inputs, output: Outputs, session: Session):
                         ui.tags.i(class_="fas fa-dna", style="font-size: 3rem; color: #ce93d8; margin-bottom: 1rem;"),
                         style="text-align: center;"
                     ),
-                    ui.h4("Select a Motif", style="color: #7b1fa2; text-align: center;"),
+                    ui.h4("Select a Motif Pair", style="color: #7b1fa2; text-align: center;"),
                     ui.p(
-                        f"Cell type '{selected_ct}' selected. Now choose a motif.",
+                        f"Cell type '{selected_ct}' selected. Now choose a motif pair.",
                         style="text-align: center; color: #666;"
                     ),
                     style="display: flex; flex-direction: column; justify-content: center; align-items: center; height: 400px; background-color: #f3e5f5; border-radius: 12px; padding: 2rem;"
@@ -208,15 +243,22 @@ def activity_server(input: Inputs, output: Outputs, session: Session):
                             style="margin-right: 2rem;"
                         ),
                         ui.div(
-                            ui.tags.strong("Motif: ", style="color: #A23B72;"),
-                            selected_motif,
+                            ui.tags.strong("Motif Pair: ", style="color: #A23B72;"),
+                            input.motif(),
                         ),
                         style="display: flex; justify-content: center; align-items: center; padding: 1rem; background-color: #f8f8fb; border-radius: 8px; margin-bottom: 1rem; flex-wrap: wrap; gap: 1rem;"
                     ),
                     # SVG content
                     ui.div(
                         ui.HTML(svg_content),
-                        style="display: flex; justify-content: center; align-items: center; min-height: 400px;"
+                        style="""
+                            display: flex;
+                            justify-content: center;
+                            align-items: center;
+                            padding: 0;
+                            margin: 0;
+                        """,
+                        class_="svg-container"
                     )
                 )
             else:

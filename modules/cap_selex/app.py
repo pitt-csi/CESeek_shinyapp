@@ -15,18 +15,18 @@ app_dir = Path(__file__).parent
 def cap_selex_ui():
     return ui.div(
         # Main header
-        ui.h2(
-            "CAP-SELEX CE Motifs Clustering", 
-            style="""
-                color: #770538; 
-                font-weight: 600; 
-                text-align: center; 
-                margin-bottom: 40px; 
-                background: transparent !important;
-                text-shadow: 0 2px 4px rgba(119, 5, 56, 0.1);
-                letter-spacing: 0.5px;
-            """
-        ),
+        # ui.h2(
+        #     "CAP-SELEX CE Motifs Clustering", 
+        #     style="""
+        #         color: #770538; 
+        #         font-weight: 600; 
+        #         text-align: center; 
+        #         margin-bottom: 40px; 
+        #         background: transparent !important;
+        #         text-shadow: 0 2px 4px rgba(119, 5, 56, 0.1);
+        #         letter-spacing: 0.5px;
+        #     """
+        # ),
 
         # ===== SECTION 1: Clustering Visualization =====
         ui.card(
@@ -99,8 +99,7 @@ def cap_selex_server(input: Inputs, output: Outputs, session: Session):
                 style="text-decoration: none; display: inline-block; background: transparent !important;"
             ),
             style="""
-                text-align: center; 
-                padding: 80px 30px; 
+                text-align: center;
                 background: transparent !important;
             """
         )
